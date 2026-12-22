@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -10,12 +9,16 @@ import {
   Activity,
   Clock3,
   Trash2,
-  ArrowRight,
+  ArrowUpRight,
   Sparkles,
   CheckCircle2,
   AlertTriangle,
   LoaderCircle,
   Shield,
+  LockKeyhole,
+  ScanLine,
+  Cpu,
+  Fingerprint,
 } from "lucide-react";
 
 type ScanResult = {
@@ -50,12 +53,8 @@ export default function Home() {
     try {
       const response = await fetch("http://127.0.0.1:8000/predict", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          message: message.trim(),
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: message.trim() }),
       });
 
       if (!response.ok) {
@@ -63,7 +62,6 @@ export default function Home() {
       }
 
       const data: ScanResult = await response.json();
-
       setResult(data);
 
       const newHistory: HistoryItem = {
@@ -78,7 +76,7 @@ export default function Home() {
       setHistory((previous) => [newHistory, ...previous].slice(0, 5));
     } catch {
       setError(
-        "Cannot connect to AI server. Make sure FastAPI is running on port 8000."
+        "Cannot connect to the detection server. Make sure FastAPI is running on port 8000."
       );
     } finally {
       setLoading(false);
@@ -95,299 +93,188 @@ export default function Home() {
   const safeCount = history.filter((item) => !item.is_spam).length;
 
   return (
-    <main className="dashboard">
-      <nav className="navbar">
-        <a href="#" className="brand">
-          <div className="brand-icon">
-            <ShieldCheck size={25} />
-          </div>
-          <span>
-            SMS<span className="brand-highlight">SHIELD</span>
-          </span>
+    <main className="app-shell">
+      <aside className="rail">
+        <a className="rail-brand" href="#" aria-label="SMS Shield home">
+          <span className="brand-mark"><ShieldCheck size={22} strokeWidth={2.2} /></span>
         </a>
+        <div className="rail-divider" />
+        <a className="rail-link active" href="#overview" aria-label="Overview" title="Overview">
+          <Activity size={19} />
+        </a>
+        <a className="rail-link" href="#scanner" aria-label="Message scanner" title="Message scanner">
+          <ScanLine size={19} />
+        </a>
+        <a className="rail-link" href="#history" aria-label="Scan history" title="Scan history">
+          <Clock3 size={19} />
+        </a>
+        <div className="rail-spacer" />
+        <div className="rail-security" title="Protected workspace"><LockKeyhole size={17} /></div>
+      </aside>
 
-        <div className="nav-center">
-          <span className="online-dot" />
-          AI SYSTEM ONLINE
-        </div>
-
-        <div className="nav-right">
-          <span className="version">VERSION 1.0</span>
-          <div className="nav-avatar">S</div>
-        </div>
-      </nav>
-
-      <section className="hero">
-        <div className="hero-tag">
-          <Sparkles size={14} />
-          INTELLIGENT MESSAGE PROTECTION
-        </div>
-
-        <h1>
-          Your Messages.
-          <br />
-          <span>Our Protection.</span>
-        </h1>
-
-        <p>
-          Detect suspicious SMS messages with our Machine Learning
-          powered spam detection system.
-        </p>
-      </section>
-
-      <section className="stats-grid">
-        <div className="stat-card">
-          <div className="stat-icon blue">
-            <Activity size={20} />
+      <div className="workspace" id="overview">
+        <header className="topbar">
+          <div className="topbar-brand">
+            <span className="wordmark">SMS<span>SHIELD</span></span>
+            <span className="topbar-divider" />
+            <span className="workspace-label">SECURITY WORKSPACE</span>
           </div>
-          <div>
-            <span className="stat-label">TOTAL SCANS</span>
-            <h3>{history.length}</h3>
+          <div className="topbar-right">
+            <div className="system-status"><span className="status-pulse" /> DETECTION ENGINE READY</div>
+            <div className="version-tag">BUILD 01.0</div>
           </div>
-        </div>
+        </header>
 
-        <div className="stat-card">
-          <div className="stat-icon red">
-            <ShieldAlert size={20} />
+        <section className="intro">
+          <div className="intro-copy">
+            <div className="eyebrow"><span className="eyebrow-line" /> MESSAGE THREAT INTELLIGENCE</div>
+            <h1>Stay one step<br /><em>ahead of the threat.</em></h1>
+            <p>Inspect suspicious messages before they put your privacy, money, or data at risk.</p>
           </div>
-          <div>
-            <span className="stat-label">SPAM DETECTED</span>
-            <h3>{spamCount}</h3>
+          <div className="intro-art" aria-hidden="true">
+            <div className="orbit orbit-one" />
+            <div className="orbit orbit-two" />
+            <div className="orbit-core"><ShieldCheck size={43} strokeWidth={1.25} /></div>
+            <span className="orbit-label orbit-label-top">SMS / 01</span>
+            <span className="orbit-label orbit-label-bottom">THREAT MONITOR</span>
+            <span className="orbit-node node-one" />
+            <span className="orbit-node node-two" />
           </div>
-        </div>
+        </section>
 
-        <div className="stat-card">
-          <div className="stat-icon green">
-            <ShieldCheck size={20} />
+        <section className="metrics" aria-label="Session statistics">
+          <div className="metric-card metric-primary">
+            <div className="metric-top"><span>SESSION ACTIVITY</span><Activity size={16} /></div>
+            <div className="metric-value">{history.length.toString().padStart(2, "0")}<small> scans</small></div>
+            <div className="metric-foot"><span className="metric-bar"><i style={{ width: `${Math.min(history.length * 20, 100)}%` }} /></span><span>THIS SESSION</span></div>
           </div>
-          <div>
-            <span className="stat-label">NORMAL MESSAGES</span>
-            <h3>{safeCount}</h3>
+          <div className="metric-card">
+            <div className="metric-top"><span>THREATS FLAGGED</span><ShieldAlert size={16} /></div>
+            <div className="metric-value">{spamCount.toString().padStart(2, "0")}</div>
+            <div className="metric-foot"><span className="metric-dot danger-dot" /> SPAM CLASSIFIED</div>
           </div>
-        </div>
-      </section>
+          <div className="metric-card">
+            <div className="metric-top"><span>MESSAGES CLEARED</span><ShieldCheck size={16} /></div>
+            <div className="metric-value">{safeCount.toString().padStart(2, "0")}</div>
+            <div className="metric-foot"><span className="metric-dot safe-dot" /> NORMAL CLASSIFIED</div>
+          </div>
+          <div className="metric-card metric-engine">
+            <div className="metric-top"><span>MODEL STATUS</span><Cpu size={16} /></div>
+            <div className="engine-state"><span className="status-pulse" /> OPERATIONAL</div>
+            <div className="metric-foot">TF-IDF · NAIVE BAYES</div>
+          </div>
+        </section>
 
-      <section className="main-grid">
-        <div className="analyzer-card">
-          <div className="card-heading">
-            <div>
-              <div className="heading-icon">
-                <MessageSquareText size={20} />
+        <section className="content-grid">
+          <div className="scanner-panel panel" id="scanner">
+            <div className="panel-header">
+              <div className="panel-title-wrap">
+                <div className="section-index">01 / ANALYSIS</div>
+                <h2>Message inspection</h2>
+                <p>Submit an SMS to evaluate its threat classification.</p>
               </div>
-              <h2>Message Analyzer</h2>
-              <p>Paste your SMS below to check its safety.</p>
+              <div className="secure-chip"><LockKeyhole size={13} /> PRIVATE SCAN</div>
             </div>
 
-            <span className="secure-label">
-              <Shield size={14} />
-              SECURE SCAN
-            </span>
-          </div>
-
-          <label htmlFor="sms-message" className="input-label">
-            YOUR MESSAGE
-          </label>
-
-          <textarea
-            id="sms-message"
-            value={message}
-            onChange={(e) => {
-              setMessage(e.target.value);
-              setError("");
-            }}
-            maxLength={5000}
-            placeholder="Paste your suspicious SMS message here..."
-          />
-
-          <div className="textarea-footer">
-            <span>Enter or paste your SMS message</span>
-            <span>{message.length}/5000</span>
-          </div>
-
-          {error && (
-            <div className="error-message">
-              <AlertTriangle size={16} />
-              {error}
+            <label htmlFor="sms-message" className="field-label">MESSAGE CONTENT <span>REQUIRED</span></label>
+            <div className="textarea-wrap">
+              <div className="textarea-gutter"><MessageSquareText size={17} /><span>SMS</span></div>
+              <textarea
+                id="sms-message"
+                value={message}
+                onChange={(e) => { setMessage(e.target.value); setError(""); }}
+                maxLength={5000}
+                placeholder={"Paste the message you want to inspect...\n\nExample: You have won a prize! Click this link to claim now."}
+              />
+              <div className="textarea-meta"><span>TEXT INPUT / UTF-8</span><span>{message.length} <b>/ 5000</b></span></div>
             </div>
-          )}
 
-          <div className="action-buttons">
-            <button
-              className="analyze-btn"
-              onClick={analyzeMessage}
-              disabled={loading || !message.trim()}
-            >
-              {loading ? (
-                <>
-                  <LoaderCircle className="spin" size={19} />
-                  Analyzing...
-                </>
-              ) : (
-                <>
-                  <ScanSearch size={19} />
-                  Analyze Message
-                  <ArrowRight size={18} />
-                </>
+            {error && <div className="error-message"><AlertTriangle size={16} />{error}</div>}
+
+            <div className="scanner-actions">
+              <button className="analyze-btn" onClick={analyzeMessage} disabled={loading || !message.trim()}>
+                {loading ? <><LoaderCircle className="spin" size={18} /> ANALYZING MESSAGE</> : <><ScanSearch size={18} /> RUN SECURITY SCAN <ArrowUpRight size={17} /></>}
+              </button>
+              <button className="clear-btn" onClick={clearAll}><Trash2 size={16} /> CLEAR</button>
+            </div>
+
+            <div className="result-section">
+              <div className="result-section-heading"><span>ANALYSIS OUTPUT</span><span className="output-line" /></div>
+              {!result && !loading && (
+                <div className="empty-result">
+                  <div className="empty-symbol"><Fingerprint size={26} /></div>
+                  <div><h3>Awaiting message input</h3><p>Your classification and confidence score will appear here after scanning.</p></div>
+                  <span className="empty-code">NO DATA</span>
+                </div>
               )}
-            </button>
-
-            <button className="clear-btn" onClick={clearAll}>
-              <Trash2 size={17} />
-              Clear
-            </button>
-          </div>
-
-          <div className="result-area">
-            {!result && !loading && (
-              <div className="empty-result">
-                <div className="empty-icon">
-                  <ShieldCheck size={30} />
+              {loading && (
+                <div className="empty-result loading-result">
+                  <LoaderCircle className="spin" size={27} />
+                  <div><h3>Inspecting message</h3><p>The detection model is processing the submitted text.</p></div>
+                  <span className="empty-code">RUNNING</span>
                 </div>
-                <h3>Ready to Protect</h3>
-                <p>Your analysis result will appear here.</p>
-              </div>
-            )}
-
-            {loading && (
-              <div className="empty-result">
-                <LoaderCircle className="spin" size={32} />
-                <h3>Analyzing Message...</h3>
-                <p>Our AI model is checking your SMS.</p>
-              </div>
-            )}
-
-            {result && (
-              <div
-                className={`result-box ${
-                  result.is_spam ? "spam-result" : "safe-result"
-                }`}
-              >
-                <div className="result-top">
-                  <div className="result-status-icon">
-                    {result.is_spam ? (
-                      <ShieldAlert size={27} />
-                    ) : (
-                      <ShieldCheck size={27} />
-                    )}
-                  </div>
-
-                  <div>
-                    <span className="result-small">
-                      AI DETECTION RESULT
-                    </span>
-                    <h2>
-                      {result.is_spam
-                        ? "Spam Detected!"
-                        : "Message Looks Normal"}
-                    </h2>
-                  </div>
-                </div>
-
-                <p className="result-description">
-                  {result.is_spam
-                    ? "Our model has classified this message as spam. Be careful before interacting with it."
-                    : "Our model has classified this message as a normal SMS."}
-                </p>
-
-                <div className="confidence-heading">
-                  <span>MODEL CONFIDENCE</span>
-                  <strong>{result.confidence.toFixed(2)}%</strong>
-                </div>
-
-                <div className="confidence-track">
-                  <div
-                    className="confidence-fill"
-                    style={{ width: `${result.confidence}%` }}
-                  />
-                </div>
-
-                <div className="result-bottom">
-                  <span>Classification</span>
-                  <strong>
-                    {result.prediction}
-                  </strong>
-                </div>
-
-                <p className="disclaimer">
-                  Prediction is an estimate, not a guarantee of message safety.
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <aside className="side-column">
-          <div className="history-card">
-            <div className="side-heading">
-              <div>
-                <Clock3 size={19} />
-                <h3>Recent Scans</h3>
-              </div>
-              <span className="history-count">{history.length}</span>
-            </div>
-
-            {history.length === 0 ? (
-              <div className="history-empty">
-                <MessageSquareText size={26} />
-                <p>No scans yet</p>
-                <span>Your recent results will appear here.</span>
-              </div>
-            ) : (
-              <div className="history-list">
-                {history.map((item) => (
-                  <div className="history-item" key={item.id}>
-                    <div
-                      className={`history-icon ${
-                        item.is_spam ? "history-spam" : "history-safe"
-                      }`}
-                    >
-                      {item.is_spam ? (
-                        <ShieldAlert size={18} />
-                      ) : (
-                        <CheckCircle2 size={18} />
-                      )}
+              )}
+              {result && (
+                <div className={`result-box ${result.is_spam ? "spam-result" : "safe-result"}`}>
+                  <div className="result-top">
+                    <div className="result-status-icon">{result.is_spam ? <ShieldAlert size={25} /> : <ShieldCheck size={25} />}</div>
+                    <div className="result-copy">
+                      <span className="result-small">CLASSIFICATION COMPLETE</span>
+                      <h3>{result.is_spam ? "Potential spam detected" : "Message classified as normal"}</h3>
                     </div>
-
-                    <div className="history-content">
-                      <strong>
-                        {item.prediction === "SPAM" ? "Spam" : "Normal"}
-                      </strong>
-                      <span>{item.message.slice(0, 32)}...</span>
-                    </div>
-
-                    <span className="history-time">{item.time}</span>
+                    <span className={`result-pill ${result.is_spam ? "danger-pill" : "safe-pill"}`}>{result.prediction}</span>
                   </div>
-                ))}
+                  <p className="result-description">{result.is_spam
+                    ? "The model has identified patterns associated with spam. Avoid opening links or sharing personal information unless you can verify the sender."
+                    : "The model classified this message as normal. This is an automated estimate, so continue to verify unexpected requests."}</p>
+                  <div className="confidence-heading"><span>MODEL CONFIDENCE</span><strong>{result.confidence.toFixed(2)}%</strong></div>
+                  <div className="confidence-track"><div className="confidence-fill" style={{ width: `${Math.max(0, Math.min(100, result.confidence))}%` }} /></div>
+                  <div className="result-bottom"><span>MODEL OUTPUT</span><strong>{result.prediction}</strong></div>
+                  <p className="disclaimer">Confidence is a model estimate, not a guarantee that a message is safe or malicious.</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <aside className="side-stack">
+            <div className="history-panel panel" id="history">
+              <div className="side-panel-heading">
+                <div><span className="section-index">02 / ACTIVITY</span><h2>Recent inspections</h2></div>
+                <span className="count-badge">{history.length.toString().padStart(2, "0")}</span>
               </div>
-            )}
-          </div>
-
-          <div className="info-card">
-            <div className="info-icon">
-              <Sparkles size={21} />
+              {history.length === 0 ? (
+                <div className="history-empty"><Clock3 size={23} /><p>No inspection activity</p><span>Completed scans will be listed here.</span></div>
+              ) : (
+                <div className="history-list">
+                  {history.map((item) => (
+                    <div className="history-item" key={item.id}>
+                      <div className={`history-icon ${item.is_spam ? "history-spam" : "history-safe"}`}>{item.is_spam ? <ShieldAlert size={17} /> : <CheckCircle2 size={17} />}</div>
+                      <div className="history-content"><strong>{item.prediction === "SPAM" ? "Spam detected" : "Normal message"}</strong><span>{item.message.slice(0, 42)}{item.message.length > 42 ? "..." : ""}</span></div>
+                      <span className="history-time">{item.time}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="history-foot"><span>LOCAL SESSION LOG</span><span>LAST 05</span></div>
             </div>
-            <h3>Powered by Machine Learning</h3>
-            <p>
-              SMS Shield uses TF-IDF text processing and a trained
-              Multinomial Naive Bayes classifier to identify spam messages.
-            </p>
-            <div className="tech-tags">
-              <span>TF-IDF</span>
-              <span>Naive Bayes</span>
-              <span>Python</span>
-            </div>
-          </div>
-        </aside>
-      </section>
 
-      <footer className="footer">
-        <div className="footer-brand">
-          <ShieldCheck size={17} />
-          SMS SHIELD
-        </div>
-        <p>AI-powered message protection. Built with Machine Learning.</p>
-        <span>© 2026 SMS SHIELD</span>
-      </footer>
+            <div className="model-panel panel">
+              <div className="model-panel-top"><div className="model-icon"><Sparkles size={19} /></div><span>DETECTION ARCHITECTURE</span></div>
+              <h3>Machine learning<br />at the message layer.</h3>
+              <p>Text is transformed into numerical features and classified by a trained model to identify likely spam patterns.</p>
+              <div className="tech-stack"><span>TF–IDF</span><span>NAIVE BAYES</span><span>PYTHON</span></div>
+              <div className="model-foot"><span>MODEL PIPELINE</span><ArrowUpRight size={15} /></div>
+            </div>
+
+            <div className="privacy-note"><Shield size={16} /><p><strong>Scan responsibly.</strong> Never share passwords, verification codes, or sensitive personal details in a message.</p></div>
+          </aside>
+        </section>
+
+        <footer className="footer">
+          <div className="footer-brand"><span className="footer-mark"><ShieldCheck size={15} /></span> SMS SHIELD <span className="footer-separator">/</span> MESSAGE DEFENSE</div>
+          <span>BUILT FOR A SAFER INBOX · 2026</span>
+        </footer>
+      </div>
     </main>
   );
 }
